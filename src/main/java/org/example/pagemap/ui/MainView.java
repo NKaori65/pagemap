@@ -19,6 +19,7 @@ public class MainView extends SplitPane {
     private final SettingsPane settings;
     private final PartsPane parts;
     private final SummaryPane summary;
+    private final SpreadsPane spreads;
     private final Label error = new Label();
 
     public MainView(BookEditor editor, LastBook lastBook, String firstMessage) {
@@ -27,6 +28,7 @@ public class MainView extends SplitPane {
         settings = new SettingsPane(editor, this::apply);
         parts = new PartsPane(editor, this::apply);
         summary = new SummaryPane(editor, this::apply);
+        spreads = new SpreadsPane(editor);
 
         error.setText(firstMessage);
         error.setStyle("-fx-text-fill: #b00020;");
@@ -34,10 +36,12 @@ public class MainView extends SplitPane {
         VBox left = new VBox(12, settings, parts, error);
         left.setPadding(new Insets(12));
         VBox.setVgrow(parts, Priority.ALWAYS);
+        VBox right = new VBox(summary, spreads);
+        VBox.setVgrow(spreads, Priority.ALWAYS);
 
         setStyle("-fx-font-size: 14px;");
-        getItems().addAll(left, summary);
-        setDividerPositions(0.55);
+        getItems().addAll(left, right);
+        setDividerPositions(0.45);
         refresh();
     }
 
@@ -68,5 +72,6 @@ public class MainView extends SplitPane {
         settings.refresh();
         parts.refresh();
         summary.refresh();
+        spreads.refresh();
     }
 }
