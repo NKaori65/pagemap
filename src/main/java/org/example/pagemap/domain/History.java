@@ -13,7 +13,13 @@ public class History {
     private Book saved;
 
     public History(Book book) {
-        reset(book);
+        this(book, book);
+    }
+
+    /** savedは、ファイルに保存してある本。今の本と違えば、保存していない変更があることになる */
+    public History(Book book, Book saved) {
+        this.current = book;
+        this.saved = saved;
     }
 
     public Book current() {
@@ -44,7 +50,7 @@ public class History {
     }
 
     /** 新規作成・ファイルを開いたとき。履歴を消し、保存済みの状態にする */
-    public final void reset(Book book) {
+    public void reset(Book book) {
         past.clear();
         current = book;
         saved = book;

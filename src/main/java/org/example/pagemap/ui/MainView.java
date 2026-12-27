@@ -9,15 +9,16 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import org.example.pagemap.domain.Book;
 import org.example.pagemap.editor.BookEditor;
-import org.example.pagemap.storage.LastBook;
+import org.example.pagemap.editor.BookSession;
 
 import java.io.IOException;
 
 /** 画面全体。左に入力、右に結果を並べる */
 public class MainView extends SplitPane {
 
+    private final BookSession session;
     private final BookEditor editor;
-    private final LastBook lastBook;
+    private final FilePane files;
     private final SettingsPane settings;
     private final PartsPane parts;
     private final SummaryPane summary;
@@ -26,9 +27,10 @@ public class MainView extends SplitPane {
     private final ContentsPane contents;
     private final Label error = new Label();
 
-    public MainView(BookEditor editor, LastBook lastBook, String firstMessage) {
-        this.editor = editor;
-        this.lastBook = lastBook;
+    public MainView(BookSession session, String firstMessage) {
+        this.session = session;
+        editor = session.editor();
+        files = new FilePane(session, this::applyFile);
         settings = new SettingsPane(editor, this::apply);
         parts = new PartsPane(editor, this::apply);
         summary = new SummaryPane(editor, this::apply);
@@ -39,7 +41,7 @@ public class MainView extends SplitPane {
         error.setText(firstMessage);
         error.setStyle("-fx-text-fill: #b00020;");
         error.setWrapText(true);
-        VBox left = new VBox(12, settings, parts, error);
+        VBox left = new VBox(12, files, settings, parts, error);
         left.setPadding(new Insets(12));
         VBox.setVgrow(parts, Priority.ALWAYS);
         TabPane tabs = new TabPane(new Tab("見開き", spreads), new Tab("開始ノンブル", numbers), new Tab("目次用", contents));
@@ -68,15 +70,27 @@ public class MainView extends SplitPane {
         refresh();
     }
 
+    /** ファイルの操作を行い、画面をすべて更新する。できなければ理由を出す */
+    private void applyFile(FilePane.FileOperation operation) {
+        try {
+            operation.run();
+            error.setText("");
+        } catch (IOException e) {
+            error.setText("ファイルの操作ができませんでした: " + e.getMessage());
+        }
+        refresh();
+    }
+
     private void keep() {
         try {
-            lastBook.save(editor.book());
+            session.keep();
         } catch (IOException e) {
             error.setText("今の内容を残せませんでした。アプリを閉じると消えます: " + e.getMessage());
         }
     }
 
     private void refresh() {
+        files.refresh();
         settings.refresh();
         parts.refresh();
         summary.refresh();

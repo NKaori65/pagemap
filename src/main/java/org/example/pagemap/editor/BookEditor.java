@@ -21,7 +21,25 @@ public class BookEditor {
     }
 
     public BookEditor(Book book) {
-        history = new History(book);
+        this(book, book);
+    }
+
+    /** savedは、ファイルに保存してある本 */
+    public BookEditor(Book book, Book saved) {
+        history = new History(book, saved);
+    }
+
+    /** 別の本に入れ替える。元に戻すための履歴は消える */
+    public void open(Book book) {
+        history.reset(book);
+    }
+
+    public void markSaved() {
+        history.markSaved();
+    }
+
+    public boolean hasUnsavedChanges() {
+        return history.hasUnsavedChanges();
     }
 
     public Book book() {
