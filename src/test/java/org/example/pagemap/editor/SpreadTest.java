@@ -15,7 +15,7 @@ class SpreadTest {
     private static final int SECOND_STORY_BODY = 7;
 
     /** 仕様書10-1の基準の例 */
-    private BookEditor sampleEditor() {
+    static BookEditor sampleEditor() {
         BookEditor editor = new BookEditor();
         editor.addPart(PartType.TITLE_PAGE, null);
         editor.addPart(PartType.CONTENTS, null);

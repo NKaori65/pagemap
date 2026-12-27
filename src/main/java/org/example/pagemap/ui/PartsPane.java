@@ -119,8 +119,8 @@ public class PartsPane extends VBox {
         return NONE;
     }
 
-    private TableColumn<EditorRow, String> column(String title, double width, Function<EditorRow, String> value) {
-        TableColumn<EditorRow, String> column = new TableColumn<>(title);
+    static <R> TableColumn<R, String> column(String title, double width, Function<R, String> value) {
+        TableColumn<R, String> column = new TableColumn<>(title);
         column.setPrefWidth(width);
         column.setSortable(false);
         column.setReorderable(false);

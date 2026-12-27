@@ -3,6 +3,8 @@ package org.example.pagemap.ui;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import org.example.pagemap.domain.Book;
@@ -20,6 +22,8 @@ public class MainView extends SplitPane {
     private final PartsPane parts;
     private final SummaryPane summary;
     private final SpreadsPane spreads;
+    private final NumbersPane numbers;
+    private final ContentsPane contents;
     private final Label error = new Label();
 
     public MainView(BookEditor editor, LastBook lastBook, String firstMessage) {
@@ -29,6 +33,8 @@ public class MainView extends SplitPane {
         parts = new PartsPane(editor, this::apply);
         summary = new SummaryPane(editor, this::apply);
         spreads = new SpreadsPane(editor);
+        numbers = new NumbersPane(editor);
+        contents = new ContentsPane(editor);
 
         error.setText(firstMessage);
         error.setStyle("-fx-text-fill: #b00020;");
@@ -36,8 +42,10 @@ public class MainView extends SplitPane {
         VBox left = new VBox(12, settings, parts, error);
         left.setPadding(new Insets(12));
         VBox.setVgrow(parts, Priority.ALWAYS);
-        VBox right = new VBox(summary, spreads);
-        VBox.setVgrow(spreads, Priority.ALWAYS);
+        TabPane tabs = new TabPane(new Tab("見開き", spreads), new Tab("開始ノンブル", numbers), new Tab("目次用", contents));
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        VBox right = new VBox(summary, tabs);
+        VBox.setVgrow(tabs, Priority.ALWAYS);
 
         setStyle("-fx-font-size: 14px;");
         getItems().addAll(left, right);
@@ -73,5 +81,7 @@ public class MainView extends SplitPane {
         parts.refresh();
         summary.refresh();
         spreads.refresh();
+        numbers.refresh();
+        contents.refresh();
     }
 }
