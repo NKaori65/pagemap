@@ -16,4 +16,9 @@ public record Part(String name, PartType type, int pages,
     public Part withPages(int newPages) {
         return new Part(name, type, newPages, showsNumber, startSide, inContents);
     }
+
+    /** 始まる位置の左と右を入れ替えた部品を返す */
+    public Part mirrored() {
+        return new Part(name, type, pages, showsNumber, startSide.mirrored(), inContents);
+    }
 }

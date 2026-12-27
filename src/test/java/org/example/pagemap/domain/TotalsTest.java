@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class TotalsTest {
 
     /** 仕様書10-1の基準の例。1話の本文のページ数だけを変えられる */
-    private List<Part> sampleParts(int firstStoryPages) {
+    static List<Part> sampleParts(int firstStoryPages) {
         List<Part> parts = new ArrayList<>();
         parts.add(PartType.TITLE_PAGE.newPart("本扉"));
         parts.add(PartType.CONTENTS.newPart("目次"));
