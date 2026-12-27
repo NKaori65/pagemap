@@ -29,6 +29,7 @@ public class PartsPane extends VBox {
     private final Consumer<Runnable> apply;
     private final TableView<EditorRow> table = new TableView<>();
     private final Button undo = new Button("元に戻す");
+    private final Button reset = new Button("リセット");
     private int sectionToSelect = NONE;
 
     public PartsPane(BookEditor editor, Consumer<Runnable> apply) {
@@ -61,6 +62,7 @@ public class PartsPane extends VBox {
         table.getItems().setAll(rows);
         table.refresh();
         undo.setDisable(!editor.canUndo());
+        reset.setDisable(!editor.canReset());
 
         boolean moved = sectionToSelect != NONE;
         int next = moved ? firstRowOf(sectionToSelect) : Math.min(selected, rows.size() - 1);
@@ -88,8 +90,8 @@ public class PartsPane extends VBox {
         Button up = rowButton("上へ", row -> sectionToSelect = editor.moveUp(row));
         Button down = rowButton("下へ", row -> sectionToSelect = editor.moveDown(row));
         undo.setOnAction(event -> apply.accept(editor::undo));
-
-        return new FlowPane(8, 8, addStory, addPart, delete, up, down, undo);
+        reset.setOnAction(event -> apply.accept(editor::reset));
+        return new FlowPane(8, 8, addStory, addPart, delete, up, down, undo, reset);
     }
 
     /** 行を選んでいるときだけ押せるボタンを作る */

@@ -14,7 +14,15 @@ import java.util.List;
 /** 画面での操作を、本の変更に直す。入力が正しくないときはIllegalArgumentExceptionを出す */
 public class BookEditor {
 
-    private final History history = new History(Book.empty());
+    private final History history;
+
+    public BookEditor() {
+        this(Book.empty());
+    }
+
+    public BookEditor(Book book) {
+        history = new History(book);
+    }
 
     public Book book() {
         return history.current();
@@ -82,7 +90,7 @@ public class BookEditor {
     public void changePages(EditorRow row, String text) {
         if (row.isStoryHeader()) {
             throw new IllegalArgumentException("ページ数は、話の中の章扉や本文の行で変えてください");
-        }
+       }
         replace(row, partOf(row).withPages(parse(text, "ページ数")));
     }
 
@@ -104,6 +112,15 @@ public class BookEditor {
 
     public void fixFirstNotice() {
         history.update(book().fixFirstNotice());
+    }
+
+    /** 部品と設定をすべて初めの状態にする。元に戻すこともできる */
+    public void reset() {
+        history.update(Book.empty());
+    }
+
+    public boolean canReset() {
+        return !book().equals(Book.empty());
     }
 
     public boolean canUndo() {

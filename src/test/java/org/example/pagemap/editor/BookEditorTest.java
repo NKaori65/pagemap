@@ -159,4 +159,28 @@ class BookEditorTest {
         assertEquals(Book.empty(), editor.book());
         assertEquals(false, editor.canUndo());
     }
+    @Test
+    void リセットすると部品も設定も初めの状態になる() {
+        assertEquals(false, editor.canReset());
+        editor.changeTitle("短編集");
+        editor.addStory(null);
+        Book before = editor.book();
+        assertEquals(true, editor.canReset());
+
+        editor.reset();
+        assertEquals(Book.empty(), editor.book());
+
+        editor.undo();
+        assertEquals(before, editor.book());
+    }
+
+    @Test
+    void 前の本から始められる() {
+        Book book = Book.empty().withTitle("短編集");
+
+        BookEditor restored = new BookEditor(book);
+
+        assertEquals(book, restored.book());
+        assertEquals(false, restored.canUndo());
+    }
 }
