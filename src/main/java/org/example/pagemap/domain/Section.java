@@ -43,4 +43,9 @@ public record Section(String storyName, List<Part> parts) {
         changed.remove(index);
         return new Section(storyName, changed);
     }
+
+    /** 中の部品すべての、始まる位置の左と右を入れ替える */
+    public Section mirrored() {
+        return new Section(storyName, parts.stream().map(Part::mirrored).toList());
+    }
 }

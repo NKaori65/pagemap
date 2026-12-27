@@ -5,15 +5,21 @@ import java.util.Collections;
 import java.util.List;
 
 /** 1冊の本。変更する操作は、元の本を変えずに新しい本を返す */
-public record Book(List<Section> sections, Binding binding, Numbering numbering, int unit) {
+public record Book(String title, List<Section> sections, Binding binding, Numbering numbering, int unit) {
+
+    /** ページ数をそろえる単位として選べる値 */
+    public static final List<Integer> UNITS = List.of(2, 4, 8, 16);
 
     public Book {
+        if (!UNITS.contains(unit)) {
+            throw new IllegalArgumentException("そろえる単位は2・4・8・16から選んでください: " + unit);
+        }
         sections = List.copyOf(sections);
     }
 
     /** 初期設定の、部品がない本を作る */
     public static Book empty() {
-        return new Book(List.of(), Binding.RIGHT_BOUND, new Numbering(1), 4);
+        return new Book("", List.of(), Binding.RIGHT_BOUND, new Numbering(1), 4);
     }
 
     public List<Part> parts() {
@@ -26,6 +32,41 @@ public record Book(List<Section> sections, Binding binding, Numbering numbering,
 
     public Totals totals() {
         return Totals.of(parts(), unit);
+    }
+
+    public Book withTitle(String newTitle) {
+        return new Book(newTitle, sections, binding, numbering, unit);
+    }
+
+    /** 綴じ方向を変える。すべての部品の始まる位置の左と右も入れ替える */
+    public Book withBinding(Binding newBinding) {
+        if (newBinding == binding) {
+            return this;
+        }
+        List<Section> mirrored = sections.stream().map(Section::mirrored).toList();
+        return new Book(title, mirrored, newBinding, numbering, unit);
+    }
+
+    public Book withNumbering(Numbering newNumbering) {
+        return new Book(title, sections, binding, newNumbering, unit);
+    }
+
+    public Book withUnit(int newUnit) {
+        return new Book(title, sections, binding, numbering, newUnit);
+    }
+
+    /** この本の綴じ方向に合わせた初期値で、話を作る（まだ本には入れない） */
+    public Section newStory(String name) {
+        return oriented(Section.story(name));
+    }
+
+    /** この本の綴じ方向に合わせた初期値で、単独の部品を作る（まだ本には入れない） */
+    public Section newSingle(PartType type) {
+        return oriented(Section.single(type.newPart(type.label())));
+    }
+
+    private Section oriented(Section section) {
+        return binding == Binding.RIGHT_BOUND ? section : section.mirrored();
     }
 
     public Book add(Section section) {
@@ -126,6 +167,6 @@ public record Book(List<Section> sections, Binding binding, Numbering numbering,
     }
 
     private Book withSections(List<Section> changed) {
-        return new Book(changed, binding, numbering, unit);
+        return new Book(title, changed, binding, numbering, unit);
     }
 }
