@@ -1,0 +1,19 @@
+package org.example.pagemap.domain;
+
+/** 本に並べる部品 */
+public record Part(String name, PartType type, int pages,
+                   boolean showsNumber, StartSide startSide, boolean inContents) {
+
+    public static final int MAX_PAGES = 999;
+
+    public Part {
+        if (pages < 1 || pages > MAX_PAGES) {
+            throw new IllegalArgumentException("ページ数は1〜999にしてください: " + pages);
+        }
+    }
+
+    /** ページ数だけを変えた部品を返す */
+    public Part withPages(int newPages) {
+        return new Part(name, type, newPages, showsNumber, startSide, inContents);
+    }
+}
