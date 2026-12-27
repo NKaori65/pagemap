@@ -146,7 +146,13 @@ public class BookEditor {
         return number + "話";
     }
 
-    private Part partOf(EditorRow row) {
+    /** 部品の設定を変えた部品に置き換える。話の見出しの行には使えない */
+    public void changePart(EditorRow row, Part part) {
+        replace(row, part);
+    }
+
+    /** 行の部品を返す。話の見出しの行には使えない */
+    public Part partOf(EditorRow row) {
         return book().sections().get(row.sectionIndex()).parts().get(row.partIndex());
     }
 

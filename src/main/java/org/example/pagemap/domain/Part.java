@@ -22,6 +22,21 @@ public record Part(String name, PartType type, int pages,
         return new Part(name, type, newPages, showsNumber, startSide, inContents);
     }
 
+    /** ノンブルを見せるかだけを変えた部品を返す */
+    public Part withShowsNumber(boolean newShowsNumber) {
+        return new Part(name, type, pages, newShowsNumber, startSide, inContents);
+    }
+
+    /** 始まる位置だけを変えた部品を返す */
+    public Part withStartSide(StartSide newStartSide) {
+        return new Part(name, type, pages, showsNumber, newStartSide, inContents);
+    }
+
+    /** 目次に載せるかだけを変えた部品を返す */
+    public Part withInContents(boolean newInContents) {
+        return new Part(name, type, pages, showsNumber, startSide, newInContents);
+    }
+
     /** 始まる位置の左と右を入れ替えた部品を返す */
     public Part mirrored() {
         return new Part(name, type, pages, showsNumber, startSide.mirrored(), inContents);

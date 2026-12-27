@@ -95,7 +95,7 @@ public class SettingsPane extends GridPane {
         });
     }
 
-    private <T> StringConverter<T> labels(Function<T, String> label) {
+    static <T> StringConverter<T> labels(Function<T, String> label) {
         return new StringConverter<>() {
             @Override
             public String toString(T value) {

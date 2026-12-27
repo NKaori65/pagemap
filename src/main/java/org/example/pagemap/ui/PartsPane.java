@@ -28,14 +28,17 @@ public class PartsPane extends VBox {
     private final BookEditor editor;
     private final Consumer<Runnable> apply;
     private final TableView<EditorRow> table = new TableView<>();
+    private final PartSettingsPane partSettings;
     private final Button undo = new Button("元に戻す");
     private final Button reset = new Button("リセット");
     private int sectionToSelect = NONE;
+    private boolean refreshing;
 
     public PartsPane(BookEditor editor, Consumer<Runnable> apply) {
         super(8);
         this.editor = editor;
         this.apply = apply;
+        partSettings = new PartSettingsPane(editor, apply);
 
         TableColumn<EditorRow, String> name = column("名前", 260, EditorRow::name);
         name.setCellFactory(column -> new NameCell());
@@ -51,12 +54,18 @@ public class PartsPane extends VBox {
         table.getColumns().add(pages);
         table.setEditable(true);
         table.setPlaceholder(new Label("「話を追加」か「部品を追加」を押してください"));
+        table.getSelectionModel().selectedItemProperty().addListener((property, before, row) -> {
+            if (!refreshing) {
+                partSettings.show(row);
+            }
+        });
         VBox.setVgrow(table, Priority.ALWAYS);
 
-        getChildren().addAll(table, buttons());
+        getChildren().addAll(table, partSettings, buttons());
     }
 
     public void refresh() {
+        refreshing = true;
         int selected = table.getSelectionModel().getSelectedIndex();
         List<EditorRow> rows = editor.rows();
         table.getItems().setAll(rows);
@@ -73,6 +82,8 @@ public class PartsPane extends VBox {
                 table.scrollTo(next);
             }
         }
+        refreshing = false;
+        partSettings.show(selectedRow());
     }
 
     private FlowPane buttons() {
