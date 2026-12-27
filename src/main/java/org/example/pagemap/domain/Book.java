@@ -160,7 +160,7 @@ public record Book(String title, List<Section> sections, Binding binding, Number
         return withSections(changed);
     }
 
-    private Book replaceSection(int index, Section section) {
+    public Book replaceSection(int index, Section section) {
         List<Section> changed = new ArrayList<>(sections);
         changed.set(index, section);
         return withSections(changed);

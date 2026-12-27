@@ -13,7 +13,7 @@ public record Section(String storyName, List<Part> parts) {
     /** 章扉と本文を組にした話を作る */
     public static Section story(String name) {
         return new Section(name, List.of(
-                PartType.CHAPTER_TITLE.newPart(name + "の章扉"),
+                PartType.CHAPTER_TITLE.newPart(chapterTitleOf(name)),
                 PartType.BODY.newPart(name)));
     }
 
@@ -47,5 +47,24 @@ public record Section(String storyName, List<Part> parts) {
     /** 中の部品すべての、始まる位置の左と右を入れ替える */
     public Section mirrored() {
         return new Section(storyName, parts.stream().map(Part::mirrored).toList());
+    }
+
+    /** 話の名前を変える。元の話の名前からつけた部品の名前も合わせて変える */
+    public Section renameStory(String newName) {
+        return new Section(newName, parts.stream().map(part -> renamed(part, newName)).toList());
+    }
+
+    private Part renamed(Part part, String newName) {
+        if (part.name().equals(storyName)) {
+            return part.withName(newName);
+        }
+        if (part.name().equals(chapterTitleOf(storyName))) {
+            return part.withName(chapterTitleOf(newName));
+        }
+        return part;
+    }
+
+    private static String chapterTitleOf(String name) {
+        return name + "の章扉";
     }
 }

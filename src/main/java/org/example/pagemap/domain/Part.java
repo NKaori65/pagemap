@@ -12,6 +12,11 @@ public record Part(String name, PartType type, int pages,
         }
     }
 
+    /** 名前だけを変えた部品を返す */
+    public Part withName(String newName) {
+        return new Part(newName, type, pages, showsNumber, startSide, inContents);
+    }
+
     /** ページ数だけを変えた部品を返す */
     public Part withPages(int newPages) {
         return new Part(name, type, newPages, showsNumber, startSide, inContents);
